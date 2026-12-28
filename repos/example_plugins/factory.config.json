@@ -1,0 +1,89 @@
+{
+  "repo": {
+    "owner": "Eluvixos",
+    "name": "example_plugins",
+    "url": "https://github.com/Eluvixos/example_plugins"
+  },
+  "worker": {
+    "kind": "cursor",
+    "model": null,
+    "pollIntervalSeconds": 30,
+    "maxRunMinutes": 90,
+    "agentEnv": []
+  },
+  "labels": {
+    "factoryPr": "factory",
+    "issueInProgress": "factory:wip",
+    "groomed": "factory:groomed",
+    "needsWork": "factory:needs-work",
+    "environmentPr": "factory:env",
+    "simplifyPr": "factory:simplify",
+    "reviewPr": "factory:review",
+    "depsPr": "factory:deps",
+    "epic": "type:epic",
+    "blocker": "factory:blocker",
+    "securityPr": "factory:security",
+    "draft": "factory:draft",
+    "grooming": "factory:grooming",
+    "reviewing": "factory:reviewing",
+    "goal": "factory:goal"
+  },
+  "groom": {
+    "maxPerTick": 5,
+    "principlesFile": "principles.md",
+    "refileRepos": [
+      "Eluvixos/eluvixos",
+      "Eluvixos/router",
+      "Eluvixos/eluvix",
+      "Eluvixos/plugins",
+      "Eluvixos/charts",
+      "Eluvixos/eluvix.com",
+      "Eluvixos/docs",
+      "Eluvixos/spec",
+      "axonwall/myelin"
+    ]
+  },
+  "selector": {
+    "enabled": false,
+    "maxCandidates": 100
+  },
+  "environment": {
+    "enabled": true,
+    "maxPrsPerPass": 3
+  },
+  "simplify": {
+    "enabled": false
+  },
+  "review": {
+    "enabled": false,
+    "maxPerTick": 3,
+    "ignoreBranches": []
+  },
+  "deps": {
+    "enabled": true
+  },
+  "merge": {
+    "bypassApproval": false
+  },
+  "security": {
+    "enabled": true,
+    "minSeverity": "high"
+  },
+  "goals": {
+    "enabled": false,
+    "maxPerTick": 1
+  },
+  "assignedIssues": {
+    "groom": true,
+    "implement": false
+  },
+  "tests": {
+    "keep": true
+  },
+  "verify": {
+    "file": "verify.md"
+  },
+  "telemetryDir": "telemetry",
+  "staleRunHours": 24,
+  "maxConcurrentJobs": 1
+}

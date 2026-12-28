@@ -1,0 +1,14 @@
+{
+  "name": "eluvix-factory",
+  "private": true,
+  "description": "Autonomous software factory for EluvixOS and the Eluvix ecosystem",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "vigil-factory": "github:Vigil-SOC/vigil-factory#release"
+  },
+  "scripts": {
+    "check": "npx factory check",
+    "check:all": "npx factory check && for d in repos/*; do echo \"=== Checking $d ===\" && FACTORY_ROOT=\"$d\" npx factory check || exit 1; done",
+    "dry-run:all": "for d in repos/*; do echo \"=== Dry-run $d ===\" && FACTORY_ROOT=\"$d\" npx factory run --dry-run || exit 1; done"
+  }
+}

@@ -1,0 +1,84 @@
+name: factory-tick
+
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: 'Target ecosystem repo deployment to tick (default: all)'
+        type: choice
+        options:
+          - all
+          - eluvixos
+          - eluvix
+          - router
+          - plugins
+          - charts
+          - eluvix.com
+          - docs
+          - spec
+          - example_plugins
+        default: all
+      worker:
+        description: 'Override worker.kind for this run (blank = as configured)'
+        type: choice
+        options: ['', 'cursor', 'claude-code']
+        default: ''
+      model:
+        description: 'Override worker model name (blank = as configured)'
+        type: string
+        default: ''
+
+concurrency:
+  group: eluvix-factory-${{ inputs.repo || 'all' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      repos: ${{ steps.select.outputs.repos }}
+    steps:
+      - id: select
+        run: |
+          if [[ "${{ inputs.repo }}" == "" || "${{ inputs.repo }}" == "all" ]]; then
+            echo 'repos=["eluvixos","eluvix","router","plugins","charts","eluvix.com","docs","spec","example_plugins"]' >> "$GITHUB_OUTPUT"
+          else
+            echo "repos=[\"${{ inputs.repo }}\"]" >> "$GITHUB_OUTPUT"
+          fi
+
+  tick:
+    needs: matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        repo: ${{ fromJSON(needs.matrix.outputs.repos) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install
+      - name: Check deployment config
+        env:
+          FACTORY_ROOT: repos/${{ matrix.repo }}
+          GH_TOKEN: ${{ secrets.FACTORY_GH_TOKEN || github.token }}
+        run: npx factory check
+      - name: Install Claude Code (if requested)
+        if: inputs.worker == 'claude-code'
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Run factory tick
+        env:
+          FACTORY_ROOT: repos/${{ matrix.repo }}
+          FACTORY_WORKER: ${{ inputs.worker }}
+          FACTORY_MODEL: ${{ inputs.model }}
+          CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ secrets.FACTORY_GH_TOKEN }}
+        run: npx factory run
